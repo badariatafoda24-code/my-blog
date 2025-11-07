@@ -18,16 +18,15 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
-        'email',
-        'password',
+        'name','email','password',
+        'username','avatar_path','location','website','twitter','github','bio',
     ];
+    public function articles()
+    {
+        return $this->hasMany(Article::class);
+    }
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
+    
     protected $hidden = [
         'password',
         'remember_token',
@@ -44,5 +43,12 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function getAvatarUrlAttribute(): string
+    {
+        return $this->avatar_path
+        ? asset($this->avatars_path)
+        : asset('images/default-avatar.png');
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ArticleController extends Controller
 {
@@ -20,11 +21,11 @@ class ArticleController extends Controller
             });
         }
 
-        $articles = $query->get();
+        $articles = $query->paginate(10);
 
         return view('articles.index', compact('articles'));
     }
-    // ...existing code...
+    
 
     public function create()
     {
@@ -33,7 +34,7 @@ class ArticleController extends Controller
 
      public function store(Request $request)
     {
-        // catch server upload error
+        
         if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_INI_SIZE) {
             return redirect()->back()->withInput()->withErrors(['image' => 'Fichier trop volumineux (limite serveur).']);
         }
@@ -41,14 +42,13 @@ class ArticleController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255|unique:articles,title',
             'content' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:20480', // 2 MB
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048', // 2 MB
             'is_published' => 'nullable',
         ]);
 
         $validated['slug'] = Str::slug($validated['title']);
         $validated['is_published'] = $request->has('is_published');
 
-        // ensure public/images exists
         $imagesDir = public_path('images');
         if (!is_dir($imagesDir)) {
             @mkdir($imagesDir, 0755, true);
@@ -56,43 +56,41 @@ class ArticleController extends Controller
 
         if ($request->hasFile('image') && $request->file('image')->isValid()) {
             $file = $request->file('image');
-             $imageName = time() . '_' . bin2hex(random_bytes(6)) . '.' . $file->getClientOriginalExtension();
+            $imageName = time() . '_' . bin2hex(random_bytes(6)) . '.' . $file->getClientOriginalExtension();
             $file->move($imagesDir, $imageName);
             $validated['image_path'] = 'images/' . $imageName;
         }
+        if (auth()->check()) {
+            $validated['user_id'] = auth()->id();
+        }
+
         Article::create($validated);
 
         return redirect()->route('home')->with('success', 'Article créé avec succès !');
     }
 
 
-    public function show(string $slug)
+    public function show(Article $article)
     {
-        $article = Article::where('slug', $slug)
-                          ->where('is_published', true)
-                          ->firstOrFail();
-
-
+        if (!$article->is_published) {
+            abort(404);
+        }
 
         return view('articles.show', compact('article'));
     }
 
-    public function edit(string $slug)
+    public function edit(Article $article)
     {
-        $article = Article::where('slug', $slug)->firstOrFail();
-
         return view('articles.edit', compact('article'));
     }
 
-    public function update(Request $request, string $slug)
+    public function update(Request $request, Article $article)
     {
-        $article = Article::where('slug', $slug)->firstOrFail();
-
         $validated = $request->validate([
-            'title' => 'required|string|max:255|unique:articles,title',
+            'title' => ['required','string','max:255', Rule::unique('articles','title')->ignore($article->id)],
             'content' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240',
-            'is_pulished' =>'nullable',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048', // 2 MB
+            'is_published' =>'nullable',
         ]);
 
         $validated['slug'] = Str::slug($validated['title']);
@@ -102,11 +100,15 @@ class ArticleController extends Controller
             if ($article->image_path && file_exists(public_path($article->image_path))) {
                 @unlink(public_path($article->image_path));
             }
-            $imageName = time().'.'.$request->image->extension();
-            $request->image->move(public_path('images'), $imageName);
-            $validated['image_path'] = 'images/'.$imageName;
+            $file = $request->file('image');
+            $imageName = time() . '_' . bin2hex(random_bytes(6)) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('images'), $imageName);
+            $validated['image_path'] = 'images/' . $imageName;
         } else {
             $validated['image_path'] = $article->image_path;
+        }
+        if (auth()->check() && !$article->user_id) {
+            $validated['user_id'] = auth()->id();
         }
 
         $article->update($validated);
@@ -116,7 +118,8 @@ class ArticleController extends Controller
 
     public function destroy(Article $article)
     {
-        $article->destroy();
-        return redirect()->route('articles.index')->with('Success','L\'article " '.$article->title .'" a été définitivement supprimé.');
+        $article->delete();
+        return redirect()->route('articles.index')->with('success','L\'article " '.$article->title .'" a été définitivement supprimé.');
     }
 }
+ 

@@ -12,15 +12,20 @@ class Article extends Model
 
 
     protected $fillable = [
-        'title',
-        'slug',
-        'content',
-        'image_path',
-        'is_published',
+        'title','slug','content','image_path','is_published','user_id',
 
        ];
+       public function author()
+       {
+        return $this->belongsTo(User::class, 'user_id');
+       }
+
        public function getImageUrlAttribute()
     {
         return $this->image_path ? asset($this->image_path) : null;
+    }
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
     }
 }
