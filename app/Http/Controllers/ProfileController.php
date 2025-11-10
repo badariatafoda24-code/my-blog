@@ -36,10 +36,10 @@ class ProfileController extends Controller
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $user = $request->user();
-        
+
         // Récupère les données validées
         $validated = $request->validated();
-        
+
         // Gestion de l'avatar
         if ($request->hasFile('avatar') && $request->file('avatar')->isValid()) {
             $dir = public_path('avatars');
@@ -60,12 +60,12 @@ class ProfileController extends Controller
 
         // Mise à jour de l'email si changé
         $user->fill($validated);
-        
+
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
         }
 
-        
+
         $user->save();
 
 
