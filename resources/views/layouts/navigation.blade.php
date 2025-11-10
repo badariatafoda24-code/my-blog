@@ -52,12 +52,15 @@
                 </x-dropdown>
             </div>
             @auth
-              <a href="{{ route('profile.show', ['username' => auth()->user()->username]) }}">
-                <img src="{{ auth()->user()->avatar_url }}" 
-                alt="{{ auth()->user()->name }}" 
-                width="32" height="32" 
-                class="rounded-circle">
-    </a>
+                @if(auth()->user()->username)
+                    <a href="{{ route('profile.show', ['username' => auth()->user()->username]) }}" class="ms-4">
+                        <img src="{{ auth()->user()->avatar_url }}" 
+                             alt="{{ auth()->user()->name }}" 
+                             width="32" 
+                             height="32" 
+                             class="rounded-full">
+                    </a>
+                @endif
             @endauth
 
             <!-- Hamburger -->

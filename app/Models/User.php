@@ -48,7 +48,7 @@ class User extends Authenticatable
     public function getAvatarUrlAttribute(): string
     {
         return $this->avatar_path
-        ? asset($this->avatars_path)
+        ? asset($this->avatar_path)
         : asset('images/default-avatar.png');
     }
 }

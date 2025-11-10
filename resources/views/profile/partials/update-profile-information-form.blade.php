@@ -47,6 +47,59 @@
             @endif
         </div>
 
+                <!-- Username -->
+                <div class="mt-4">
+            <x-input-label for="username" :value="__('Nom d\'utilisateur')" />
+            <x-text-input id="username" name="username" type="text" class="mt-1 block w-full" :value="old('username', $user->username)" required autocomplete="username" />
+            <x-input-error class="mt-2" :messages="$errors->get('username')" />
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ __('Votre profil sera accessible via /@') }}{{ $user->username ?? 'username' }}</p>
+        </div>
+
+        <!-- Bio -->
+        <div class="mt-4">
+            <x-input-label for="bio" :value="__('Biographie')" />
+            <textarea id="bio" name="bio" rows="4" class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm">{{ old('bio', $user->bio) }}</textarea>
+            <x-input-error class="mt-2" :messages="$errors->get('bio')" />
+        </div>
+
+        <!-- Avatar -->
+        <div class="mt-4">
+            <x-input-label for="avatar" :value="__('Avatar')" />
+            <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/jpg,image/webp" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+            <x-input-error class="mt-2" :messages="$errors->get('avatar')" />
+            @if($user->avatar_path)
+                <img src="{{ $user->avatar_url }}" alt="Avatar actuel" class="mt-2 rounded-full w-16 h-16">
+            @endif
+        </div>
+
+        <!-- Location -->
+        <div class="mt-4">
+            <x-input-label for="location" :value="__('Localisation')" />
+            <x-text-input id="location" name="location" type="text" class="mt-1 block w-full" :value="old('location', $user->location)" autocomplete="location" />
+            <x-input-error class="mt-2" :messages="$errors->get('location')" />
+        </div>
+
+        <!-- Website -->
+        <div class="mt-4">
+            <x-input-label for="website" :value="__('Site web')" />
+            <x-text-input id="website" name="website" type="url" class="mt-1 block w-full" :value="old('website', $user->website)" autocomplete="url" />
+            <x-input-error class="mt-2" :messages="$errors->get('website')" />
+        </div>
+
+        <!-- Twitter -->
+        <div class="mt-4">
+            <x-input-label for="twitter" :value="__('Twitter')" />
+            <x-text-input id="twitter" name="twitter" type="text" class="mt-1 block w-full" :value="old('twitter', $user->twitter)" placeholder="@username" />
+            <x-input-error class="mt-2" :messages="$errors->get('twitter')" />
+        </div>
+
+        <!-- GitHub -->
+        <div class="mt-4">
+            <x-input-label for="github" :value="__('GitHub')" />
+            <x-text-input id="github" name="github" type="text" class="mt-1 block w-full" :value="old('github', $user->github)" placeholder="username" />
+            <x-input-error class="mt-2" :messages="$errors->get('github')" />
+        </div>
+
         <div class="flex items-center gap-4">
             <x-primary-button>{{ __('Save') }}</x-primary-button>
 
