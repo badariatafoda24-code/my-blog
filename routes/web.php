@@ -7,12 +7,10 @@ use App\Http\Controllers\ArticleController;
 Route::get('/', function () {
     return view('welcome');
  });
-
+Route::get('/', [ArticleController::class, 'index'])->name('home');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
-
-Route::get('/', [ArticleController::class, 'index'])->name('home');
 
 })->middleware(['auth', 'verified'])->name('dashboard');
 Route::get('/@{username}', [ProfileController::class, 'show'])->name('profile.show');
