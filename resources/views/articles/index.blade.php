@@ -1,4 +1,4 @@
-@extends('layouts.app')
+<x-app-layout>
 
 @section('title', 'Accueil')
 @section('content')
@@ -38,3 +38,4 @@
 
     {{ $articles->links() }}
 @endsection
+</x-app-layout>
