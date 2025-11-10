@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ArticleController;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/dashboard', function () {
     return view('dashboard');
 
-Route::resource('/articles', ArticleController::class);
+Route::get('/', [ArticleController::class, 'index'])->name('home');
 
 })->middleware(['auth', 'verified'])->name('dashboard');
 Route::get('/@{username}', [ProfileController::class, 'show'])->name('profile.show');
